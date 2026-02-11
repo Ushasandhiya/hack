@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NRPE Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* --- Reset & Body --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+  background-color: #F5F5F5;
+    }
+
+    /* --- Header --- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+  background-color: #1F2937;
+  color: #FFFFFF;
+
+
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      background-color: #38bdf8;
+      color: #0f172a;
+    }
+
+    /* --- Dashboard Container --- */
+    .main {
+      padding: 32px;
+      min-height: 100vh;
+    }
+
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* --- Department Card --- */
+	.dept-card, .risk-card {
+  background-color: #FFFFFF; /* off-white */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+
+}
+
+
+    .dept-header h4 {
+      font-size: 20px;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .total-students {
+      color: #475569;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    /* --- Sections Row --- */
+    .sections, .risk-sections {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .section, .risk-section {
+      flex: 1;
+      border-radius: 10px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+.section {
+  background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.section:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+
+    .section h5, .risk-section h5 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #0c4a6e;
+      margin-bottom: 8px;
+    }
+
+    .section p, .risk-section p {
+      color: #0c4a6e;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .view-btn {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s ease;
+    }
+
+    .view-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .risk-section {
+      background-color: #fef3c7;
+    }
+
+.risk-section.high { background-color: #EF4444; }
+.risk-section.medium { background-color: #FBBF24; }
+.risk-section.low { background-color: #22C55E; }
+.risk-section.help { background-color: #3B82F6; }
+
+.risk-section:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+
+    /* --- Risk Data Display --- */
+    .risk-data {
+      display: none;
+      margin-top: 24px;
+      background-color: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .chart-container {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .student-list {
+      flex: 1;
+      min-width: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .student-list ul {
+      list-style: none;
+    }
+
+    .student-list li {
+      padding: 4px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 900px) {
+      .sections, .risk-sections, .risk-data {
+        flex-direction: column;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="title">🎓 NRPE - STUDENT DROPOUT RISK</div>
+    <nav class="nav">
+      <a href="index.html" class="nav-btn">Home</a>
+      <a href="index.html" class="nav-btn">Reports</a>
+      <a href="index.html" class="nav-btn">About</a>
+      <a href="index.html" class="nav-btn">Help Desk</a>
+      <a href="index.html" class="nav-btn">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="main">
+    <div class="dashboard">
+
+      <!-- Department Card -->
+      <div class="dept-card">
+        <div class="dept-header">
+          <h4>🎓 Department: CSE</h4>
+          <p class="total-students">Total Students: 180</p>
+        </div>
+
+        <!-- Sections Row -->
+        <div class="sections">
+          <div class="section">
+            <h5>CSE A</h5>
+            <p>60 Students</p>
+            <button class="view-btn">View Details</button>
+          </div>
+          <div class="section">
+            <h5>CSE B</h5>
+            <p>60 Students</p>
+            <button class="view-btn">View Details</button>
+          </div>
+          <div class="section">
+            <h5>CSE C</h5>
+            <p>60 Students</p>
+            <button class="view-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Bar -->
+      <div class="risk-card">
+        <h4>📊 Student Risk View</h4>
+        <div class="risk-sections">
+          <div class="risk-section high">
+            <h5>High Risk</h5>
+            <p>35 Students</p>
+            <button class="view-btn" onclick="toggleRisk('high')">Check Students</button>
+          </div>
+          <div class="risk-section medium">
+            <h5>Medium Risk</h5>
+            <p>55 Students</p>
+            <button class="view-btn" onclick="toggleRisk('medium')">Check Students</button>
+          </div>
+          <div class="risk-section low">
+            <h5>Low Risk</h5>
+            <p>100 Students</p>
+            <button class="view-btn" onclick="toggleRisk('low')">Check Students</button>
+          </div>
+          <div class="risk-section help">
+<h5>Student Report</h5>
+<p>Access detailed performance</p>
+<a href="report.html" class="view-btn">View Report</a>
+          </div>
+        </div>
+		<style>
+			a{
+				text-decoration: none;
+			}
+		</style>
+
+        <!-- Risk Data Container -->
+        <div id="riskData" class="risk-data">
+          <div class="chart-container">
+            <canvas id="riskChart"></canvas>
+          </div>
+          <div class="student-list">
+            <ul id="studentList"></ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+<script>
+  const classes = ['CSE-A', 'CSE-B', 'CSE-C'];
+
+  function getRandomRolls(count) {
+    const rolls = new Set();
+    while(rolls.size < count) {
+      rolls.add(Math.floor(Math.random() * 180) + 1);
+    }
+    return Array.from(rolls);
+  }
+
+  const dummyNames = [
+    "RAHMAN", "ALICE", "BOB", "CHARLIE", "DAVID", "EVA", "FAY", "GEORGE", "HANNAH", 
+    "IVY", "JACK", "KATE", "LEO", "MIA", "NINA", "OLIVER", "PAUL", "QUINN", "ROSE", "SAM",
+    "TINA", "UMA", "VIKRAM", "WILL", "XENA", "YARA", "ZACK"
+  ];
+
+  function generateStudents(count) {
+    const rolls = getRandomRolls(count);
+    const students = [];
+    for(let i=0; i<count; i++) {
+      const roll = rolls[i].toString().padStart(3, '0');
+      const name = dummyNames[Math.floor(Math.random() * dummyNames.length)];
+      const cls = classes[Math.floor(Math.random() * classes.length)];
+      students.push({ roll: `16CS${roll}`, name, class: cls });
+    }
+    return students;
+  }
+
+  const riskStudents = {
+    high: generateStudents(35),
+    medium: generateStudents(55),
+    low: generateStudents(90)
+  };
+
+  let currentRisk = null;
+  let chartInstance = null;
+
+  function toggleRisk(type) {
+    const riskData = document.getElementById('riskData');
+    const studentList = document.getElementById('studentList');
+    const chartCanvas = document.getElementById('riskChart');
+
+    if(currentRisk === type) {
+      riskData.style.display = 'none';
+      currentRisk = null;
+      if(chartInstance) chartInstance.destroy();
+      studentList.innerHTML = '';
+      return;
+    }
+
+    currentRisk = type;
+    riskData.style.display = 'flex';
+
+    const students = riskStudents[type] || [];
+    studentList.innerHTML = '';
+    students.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = `${s.roll} ${s.name} ${s.class}`;
+      studentList.appendChild(li);
+    });
+
+    const classCounts = {};
+    students.forEach(s => {
+      classCounts[s.class] = (classCounts[s.class] || 0) + 1;
+    });
+
+    const chartData = {
+      labels: Object.keys(classCounts),
+      datasets: [{
+        label: `${type} risk`,
+        data: Object.values(classCounts),
+backgroundColor: ['#FF0000', '#FFFF00', '#00FF00']
+      }]
+    };
+
+    if(chartInstance) chartInstance.destroy();
+    chartCanvas.width = 300;
+    chartCanvas.height = 300;
+    const ctx = chartCanvas.getContext('2d');
+    chartInstance = new Chart(ctx, {
+      type: 'pie',
+      data: chartData,
+      options: { responsive: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+</script>
+
+</body>
+</html>
